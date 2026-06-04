@@ -48,8 +48,7 @@ app/
   chains.py          build_chain1(), build_chain2(), build_pipeline()
   llm.py             get_llm() — reads LLM_PROVIDER / LLM_MODEL from .env
   gmail_ingest.py    fetch_recent_emails() — IMAP fetch, MIME parse, signature strip
-  order_state.py     OrderState model + SQLite store with optimistic locking
-  api.py             FastAPI — POST /pipeline, GET /health
+ 
 demo/
   app.py             Streamlit single-page demo
 tests/
