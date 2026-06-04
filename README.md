@@ -117,25 +117,6 @@ to see Chain 1 and Chain 2 output side by side.
 
 ---
 
-## Run the FastAPI server
-
-```bash
-uvicorn app.api:app --reload
-# → http://localhost:8000
-# → http://localhost:8000/docs  (interactive Swagger UI)
-```
-
-### Sample request
-
-```bash
-curl -X POST http://localhost:8000/pipeline \
-  -H "Content-Type: application/json" \
-  -d '{
-    "subject": "Need mockup sample for RI15104",
-    "body": "Hi, please arrange mockup sample for RI15104 with trims. Thanks.",
-    "thread_context": "First order from this buyer."
-  }'
-```
 
 ### Sample response
 
@@ -156,45 +137,12 @@ curl -X POST http://localhost:8000/pipeline \
 
 ---
 
-## Design questions
 
-### Why two chains instead of one?
 
-Each chain does one thing and can be tested, replaced, or reused independently.
-Chain 2 accepts `ClassificationResult` from any source — a rule engine, a different
-classifier, or a human override — not just Chain 1. If the classification prompt
-fails, it doesn't corrupt the action-recommendation prompt, because they are separate
-LLM calls with separate contexts.
 
-### How do we stop the LLM from hallucinating style IDs?
 
-Two-layer gate:
 
-1. **Regex** — only strings matching `\b(RI\d+|ST-\d+)\b` are ever candidates.
-   PO numbers, AWB numbers, and fabric codes are structurally different and never match.
-2. **Source check** — `validate_ids()` discards any candidate that does not appear
-   verbatim in `subject + body + thread_context`. The LLM cannot invent `RI99999`
-   if `RI99999` was not in the email.
 
-### How do you add a new email type?
-
-Two lines:
-
-```python
-# app/models.py
-class EmailCategory(str, Enum):
-    ...
-    INSPECTION_REQUEST = "INSPECTION_REQUEST"   # 1. add to enum
-
-# app/chains.py
-_ACTION_MAP = {
-    ...
-    EmailCategory.INSPECTION_REQUEST: ("SCHEDULE_INSPECTION", Priority.HIGH),  # 2. one line
-}
-```
-
-Also add the new label to the classifier prompt's category list and one test case.
-No other code changes.
 
 ### How do we test without calling the API?
 
@@ -212,7 +160,7 @@ result = chain1.invoke(email)   # no network
 
 ---
 
-## Shared order-state design note
+
 
 ### Problem
 
