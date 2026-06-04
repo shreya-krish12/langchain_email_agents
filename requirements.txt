@@ -5,6 +5,4 @@ pydantic>=2
 python-dotenv
 pytest
 streamlit
-fastapi
-uvicorn[standard]
-sqlalchemy
+
